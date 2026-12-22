@@ -37,7 +37,7 @@ npm run build
 npm start
 ```
 
-Required in production: `MONGODB_URI`, `APP_SECRET`, `APP_URL` (canonical HTTPS origin), and either (`RESEND_API_KEY` + `EMAIL_FROM`) or another delivery path you implement. If `APP_URL` is missing or wrong, browser mutations are rejected by the Origin check and email links point at the wrong host.
+Required in production: `MONGODB_URI`, `APP_SECRET`, `APP_URL` (canonical HTTPS origin), and an email path: either (`GMAIL_USER` + `GMAIL_APP_PASSWORD`, no domain needed) or (`RESEND_API_KEY` + `EMAIL_FROM`, needs a verified domain). If `APP_URL` is missing or wrong, browser mutations are rejected by the Origin check and email links point at the wrong host.
 
 ## Deploy on Vercel
 
@@ -46,7 +46,10 @@ Required in production: `MONGODB_URI`, `APP_SECRET`, `APP_URL` (canonical HTTPS 
    - `MONGODB_URI`: the Atlas connection string.
    - `APP_SECRET`: a long random string (`openssl rand -base64 48`).
    - `APP_URL`: `https://<your exact public domain>`, for example `https://your-app.vercel.app`. Use `https`, no trailing slash, no path. With a custom domain, use that domain.
-   - `RESEND_API_KEY` and `EMAIL_FROM`: needed for real email. Without email delivery, registration fails in production.
+   - Email, one option:
+     - No domain (Gmail): `GMAIL_USER` (your Gmail address) and `GMAIL_APP_PASSWORD` (a Google app password). Turn on 2-Step Verification in your Google Account, then create an app password at Google Account → Security → App passwords. Gmail allows about 500 messages a day.
+     - With a domain (Resend): `RESEND_API_KEY` and `EMAIL_FROM`.
+     Without either option, registration fails in production.
 3. Redeploy after you change environment variables. Vercel does not apply new variables to old deployments.
 4. Passkeys are tied to the domain (`APP_URL` host). A passkey added on `localhost` or on another domain does not work on production. Add a passkey on each device in Security Center. On a Windows laptop, set up Windows Hello (PIN, fingerprint, or face) first. A passkey saved on your phone opens a phone prompt; to use the laptop's fingerprint or screen lock, add a passkey on the laptop.
 5. If `APP_URL` is not set on Vercel, the app falls back to the Vercel system domain (`VERCEL_PROJECT_PRODUCTION_URL`, or `VERCEL_URL`; previews use their own deployment URL). Set `APP_URL` to the exact origin when you use a custom domain.
@@ -59,7 +62,8 @@ Required in production: `MONGODB_URI`, `APP_SECRET`, `APP_URL` (canonical HTTPS 
 | `MONGODB_URI` | MongoDB connection string. |
 | `APP_SECRET` | Long random server secret. Never reuse across environments. |
 | `APP_URL` | Canonical public origin, e.g. `https://vault.example.com`. Required in production and behind host-rewriting proxies. |
-| `RESEND_API_KEY`, `EMAIL_FROM` | Resend email delivery. If both are set, verification and invite emails are sent. |
+| `GMAIL_USER`, `GMAIL_APP_PASSWORD` | Gmail email delivery over SMTP with a Google app password. No domain needed. Used when Resend is not set. |
+| `RESEND_API_KEY`, `EMAIL_FROM` | Resend email delivery. If both are set, verification and invite emails are sent. Needs a verified domain. |
 | `EMAIL_DELIVERY` | `inline` returns verification links in the API response. Local development/testing only. |
 
 ## Scripts

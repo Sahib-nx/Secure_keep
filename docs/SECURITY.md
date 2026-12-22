@@ -103,5 +103,5 @@ Recovery keeps family membership and the identity key pair, so existing shares k
 - Removing a family member revokes future access by deleting share records and envelopes, but does not re-encrypt the owner's item at that moment. The removed member cannot fetch ciphertext through the API; anything already copied stays known.
 - Family ownership transfer and explicit family deletion are not implemented. An owner leaves by deleting their account, which also removes the family.
 - Clone detection (signature counter) applies to single-device passkeys only; synced passkeys are exempt.
-- Email verification and invitations use Resend when configured; otherwise local `inline` mode shows links on screen.
+- Email verification and invitations use Resend when configured, else Gmail SMTP when `GMAIL_USER` and `GMAIL_APP_PASSWORD` are set; otherwise local `inline` mode shows links on screen.
 - Not independently audited; no formal key-rotation schedule for the Vault Key itself (recovery rotates the wrapping, not the Vault Key).

@@ -65,7 +65,7 @@ export async function POST(req: NextRequest) {
     await logSecurityEvent(user._id, "account.created", "Account created. Email verification pending.");
 
     const verifyUrl = `${getAppOrigin(req)}/verify-email?token=${verificationToken}`;
-    let mode: "resend" | "inline";
+    let mode: "resend" | "gmail" | "inline";
     try {
       mode = (await sendVerificationEmail(req, data.email, data.name, verifyUrl)).mode;
     } catch (error) {
@@ -82,7 +82,7 @@ export async function POST(req: NextRequest) {
     return jsonOk(
       {
         ok: true,
-        emailSent: mode === "resend",
+        emailSent: mode !== "inline",
         ...(mode === "inline" ? { verificationUrl: verifyUrl } : {}),
       },
       { status: 201 },

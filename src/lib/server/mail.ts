@@ -1,11 +1,21 @@
 import type { NextRequest } from "next/server";
+import nodemailer from "nodemailer";
 import { ApiError } from "./http";
 import { configuredOrigin, originFromRequest } from "./origin";
 
-export type EmailMode = "resend" | "inline";
+export type EmailMode = "resend" | "gmail" | "inline";
+
+function gmailConfig(): { user: string; pass: string; from: string } | null {
+  const user = process.env.GMAIL_USER?.trim();
+  const pass = process.env.GMAIL_APP_PASSWORD?.replace(/\s+/g, "");
+  if (!user || !pass) return null;
+  const from = process.env.EMAIL_FROM?.trim() || user;
+  return { user, pass, from };
+}
 
 export function getEmailMode(): EmailMode {
   if (process.env.RESEND_API_KEY && process.env.EMAIL_FROM) return "resend";
+  if (gmailConfig()) return "gmail";
   if (process.env.EMAIL_DELIVERY === "inline" || process.env.NODE_ENV !== "production") return "inline";
   throw new ApiError(
     503,
@@ -32,6 +42,40 @@ async function sendWithResend(to: string, subject: string, text: string, html: s
   if (!response.ok) throw new Error("Email provider rejected the message");
 }
 
+async function sendWithGmail(to: string, subject: string, text: string, html: string): Promise<void> {
+  const config = gmailConfig();
+  if (!config) throw new Error("Gmail is not configured");
+  const transport = nodemailer.createTransport({
+    host: "smtp.gmail.com",
+    port: 465,
+    secure: true,
+    auth: { user: config.user, pass: config.pass },
+    connectionTimeout: 10_000,
+    greetingTimeout: 10_000,
+    socketTimeout: 15_000,
+  });
+  try {
+    await transport.sendMail({ from: config.from, to, subject, text, html });
+  } finally {
+    transport.close();
+  }
+}
+
+async function sendMail(mode: EmailMode, to: string, subject: string, text: string, html: string): Promise<void> {
+  if (mode === "gmail") {
+    await sendWithGmail(to, subject, text, html);
+    return;
+  }
+  await sendWithResend(to, subject, text, html);
+}
+
+function mailErrorHint(error: unknown): string {
+  const code = (error as { code?: string }).code;
+  if (code === "EAUTH") return "EAUTH: check GMAIL_USER and GMAIL_APP_PASSWORD (use a Google app password, not your normal password)";
+  if (code) return code.slice(0, 60);
+  return error instanceof Error ? error.name : "UnknownError";
+}
+
 export async function sendVerificationEmail(
   req: NextRequest,
   to: string,
@@ -43,7 +87,8 @@ export async function sendVerificationEmail(
   const safeName = escapeHtml(name);
   const safeUrl = escapeHtml(verifyUrl);
   try {
-    await sendWithResend(
+    await sendMail(
+      mode,
       to,
       "Verify your Secure Keep account",
       `Hi ${name},\n\nConfirm your email to finish setting up Secure Keep:\n${verifyUrl}\n\nThis link expires in 24 hours. If you did not create this account, ignore this email.`,
@@ -58,7 +103,7 @@ export async function sendVerificationEmail(
     );
     return { mode };
   } catch (error) {
-    console.error("[mail] verification delivery failed", error instanceof Error ? error.name : "UnknownError");
+    console.error("[mail] verification delivery failed", mailErrorHint(error));
     throw new ApiError(502, "We could not send the verification email. Please try again shortly.", "MAIL_FAILED");
   }
 }
@@ -77,7 +122,8 @@ export async function sendFamilyInviteEmail(
   }
   if (mode === "inline") return false;
   try {
-    await sendWithResend(
+    await sendMail(
+      mode,
       to,
       `${inviterName} invited you to ${familyName} on Secure Keep`,
       `${inviterName} invited you to join ${familyName} on Secure Keep.\n\nOpen this link after you sign in or create your account:\n${inviteUrl}\n\nThis invitation expires in 7 days.`,
@@ -90,7 +136,7 @@ export async function sendFamilyInviteEmail(
     );
     return true;
   } catch (error) {
-    console.error("[mail] invite delivery failed", error instanceof Error ? error.name : "UnknownError");
+    console.error("[mail] invite delivery failed", mailErrorHint(error));
     return false;
   }
 }

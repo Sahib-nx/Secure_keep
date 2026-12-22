@@ -33,13 +33,13 @@ export async function POST(req: NextRequest) {
         },
       );
       verificationUrl = `${getAppOrigin(req)}/verify-email?token=${token}`;
-      if (mode === "resend") await sendVerificationEmail(req, data.email, user.name, verificationUrl);
+      if (mode !== "inline") await sendVerificationEmail(req, data.email, user.name, verificationUrl);
     }
 
     // Same response for unknown or already-verified emails to limit account enumeration.
     return jsonOk({
       ok: true,
-      emailSent: mode === "resend" && Boolean(user),
+      emailSent: mode !== "inline" && Boolean(user),
       ...(mode === "inline" && verificationUrl ? { verificationUrl } : {}),
     });
   });
