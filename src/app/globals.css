@@ -1,0 +1,249 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  color-scheme: light;
+  --background: #f5f3ee;
+  --foreground: #17211d;
+  --card: #fffefb;
+  --card-foreground: #17211d;
+  --popover: #fffefb;
+  --popover-foreground: #17211d;
+  --primary: #174437;
+  --primary-foreground: #f7fbf8;
+  --secondary: #eae7df;
+  --secondary-foreground: #25322c;
+  --muted: #eceae3;
+  --muted-foreground: #64706a;
+  --accent: #b66d3a;
+  --accent-foreground: #fffaf5;
+  --accent-soft: #f4e6d8;
+  --destructive: #b23a35;
+  --destructive-foreground: #fff8f7;
+  --success: #1c7652;
+  --success-soft: #dff1e8;
+  --warning: #98611a;
+  --warning-soft: #f6ecd9;
+  --border: #ded9cf;
+  --input: #d4cfc4;
+  --ring: #2f7a62;
+  --shadow-color: 28 33 29;
+}
+
+.dark {
+  color-scheme: dark;
+  --background: #0a110f;
+  --foreground: #ecf2ee;
+  --card: #101916;
+  --card-foreground: #ecf2ee;
+  --popover: #121c18;
+  --popover-foreground: #ecf2ee;
+  --primary: #8adfbc;
+  --primary-foreground: #06130e;
+  --secondary: #1a2622;
+  --secondary-foreground: #dbe6e0;
+  --muted: #16211d;
+  --muted-foreground: #93a39b;
+  --accent: #e0a170;
+  --accent-foreground: #1a130d;
+  --accent-soft: #2c2118;
+  --destructive: #ef8a84;
+  --destructive-foreground: #200b0a;
+  --success: #6fd0a5;
+  --success-soft: #123126;
+  --warning: #e6b26c;
+  --warning-soft: #332714;
+  --border: #21302b;
+  --input: #2a3a34;
+  --ring: #6fd0a5;
+  --shadow-color: 0 0 0;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent-soft: var(--accent-soft);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-success: var(--success);
+  --color-success-soft: var(--success-soft);
+  --color-warning: var(--warning);
+  --color-warning-soft: var(--warning-soft);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+
+  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
+  --font-serif: "Newsreader Variable", "Iowan Old Style", Georgia, serif;
+
+  --radius-sm: 0.5rem;
+  --radius-md: 0.625rem;
+  --radius-lg: 0.75rem;
+  --radius-xl: 1rem;
+  --radius-2xl: 1.25rem;
+
+  --shadow-card: 0 1px 2px rgb(var(--shadow-color) / 0.05), 0 8px 24px -16px rgb(var(--shadow-color) / 0.12);
+  --shadow-float: 0 2px 6px rgb(var(--shadow-color) / 0.06), 0 24px 48px -24px rgb(var(--shadow-color) / 0.25);
+}
+
+@layer base {
+  * {
+    border-color: var(--border);
+  }
+  html {
+    -webkit-tap-highlight-color: transparent;
+    scroll-behavior: smooth;
+    text-size-adjust: 100%;
+  }
+  body {
+    background-color: var(--background);
+    color: var(--foreground);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    overflow-x: hidden;
+  }
+  ::selection {
+    background: color-mix(in srgb, var(--primary) 22%, transparent);
+  }
+  button,
+  a,
+  input,
+  select,
+  textarea {
+    outline-color: var(--ring);
+  }
+  input::placeholder,
+  textarea::placeholder {
+    color: color-mix(in srgb, var(--muted-foreground) 75%, transparent);
+  }
+  dialog {
+    color: var(--popover-foreground);
+  }
+}
+
+@layer utilities {
+  .surface-grid {
+    background-image:
+      linear-gradient(to right, color-mix(in srgb, var(--border) 55%, transparent) 1px, transparent 1px),
+      linear-gradient(to bottom, color-mix(in srgb, var(--border) 55%, transparent) 1px, transparent 1px);
+    background-size: 44px 44px;
+  }
+  .paper-noise {
+    position: relative;
+  }
+  .paper-noise::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    opacity: 0.35;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120' viewBox='0 0 120 120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.08'/%3E%3C/svg%3E");
+    mix-blend-mode: multiply;
+  }
+  .dark .paper-noise::before {
+    mix-blend-mode: screen;
+    opacity: 0.18;
+  }
+  .no-scrollbar {
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+  }
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+  .safe-bottom {
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+  .text-pretty {
+    text-wrap: pretty;
+  }
+}
+
+@keyframes hearth-fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes hearth-zoom-in {
+  from {
+    opacity: 0;
+    transform: translate(-50%, -48%) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1);
+  }
+}
+@keyframes hearth-sheet-in {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+@keyframes hearth-slide-right {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(0);
+  }
+}
+@keyframes hearth-fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-fade-in {
+  animation: hearth-fade-in 150ms ease-out;
+}
+.animate-zoom-in {
+  animation: hearth-zoom-in 180ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.animate-sheet-in {
+  animation: hearth-sheet-in 240ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.animate-slide-right {
+  animation: hearth-slide-right 220ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.animate-fade-up {
+  animation: hearth-fade-up 420ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
