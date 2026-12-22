@@ -46,7 +46,7 @@ export async function POST(req: NextRequest) {
         expectedChallenge: challenge,
         expectedOrigin: origin,
         expectedRPID: rpID,
-        requireUserVerification: false,
+        requireUserVerification: true,
       });
     } catch {
       throw new ApiError(400, "We could not verify that passkey. Please try again.", "PASSKEY_INVALID");

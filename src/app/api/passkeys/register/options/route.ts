@@ -46,7 +46,8 @@ export async function POST(req: NextRequest) {
       attestationType: "none",
       excludeCredentials: existing.map((p) => ({ id: p.credentialId, transports: p.transports ?? [] })),
       // Discoverable credentials let the user sign in with a passkey without typing an email.
-      authenticatorSelection: { residentKey: "required", userVerification: "preferred" },
+      // Required: creating a passkey must ask for fingerprint, face, screen lock, or PIN.
+      authenticatorSelection: { residentKey: "required", userVerification: "required" },
     });
 
     await storeChallenge(options.challenge, "registration", String(auth.userId));

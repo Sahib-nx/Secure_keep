@@ -39,6 +39,19 @@ npm start
 
 Required in production: `MONGODB_URI`, `APP_SECRET`, `APP_URL` (canonical HTTPS origin), and either (`RESEND_API_KEY` + `EMAIL_FROM`) or another delivery path you implement. If `APP_URL` is missing or wrong, browser mutations are rejected by the Origin check and email links point at the wrong host.
 
+## Deploy on Vercel
+
+1. Create a MongoDB Atlas cluster and a database user. In Atlas Network Access, allow Vercel connections (Vercel uses dynamic IPs, so allow `0.0.0.0/0`, or use static IPs on a paid plan). Copy the SRV connection string to `MONGODB_URI`.
+2. In Vercel Project Settings → Environment Variables, add these for Production (and for Preview if you use preview URLs):
+   - `MONGODB_URI`: the Atlas connection string.
+   - `APP_SECRET`: a long random string (`openssl rand -base64 48`).
+   - `APP_URL`: `https://<your exact public domain>`, for example `https://your-app.vercel.app`. Use `https`, no trailing slash, no path. With a custom domain, use that domain.
+   - `RESEND_API_KEY` and `EMAIL_FROM`: needed for real email. Without email delivery, registration fails in production.
+3. Redeploy after you change environment variables. Vercel does not apply new variables to old deployments.
+4. Passkeys are tied to the domain (`APP_URL` host). A passkey added on `localhost` or on another domain does not work on production. Add a passkey on each device in Security Center. On a Windows laptop, set up Windows Hello (PIN, fingerprint, or face) first. A passkey saved on your phone opens a phone prompt; to use the laptop's fingerprint or screen lock, add a passkey on the laptop.
+5. If `APP_URL` is not set on Vercel, the app falls back to the Vercel system domain (`VERCEL_PROJECT_PRODUCTION_URL`, or `VERCEL_URL`; previews use their own deployment URL). Set `APP_URL` to the exact origin when you use a custom domain.
+6. Error hints: `503 CONFIG` means `APP_URL` is missing or wrong in the environment that serves the request (Production vs Preview) or the latest deployment was not rebuilt. A `500` on `/api/auth/me` usually means MongoDB: open Vercel → your project → Logs and read the `[db]` or `[api]` line. Common causes are a wrong `MONGODB_URI` or Atlas network access that blocks Vercel.
+
 ## Environment variables
 
 | Variable | Purpose |

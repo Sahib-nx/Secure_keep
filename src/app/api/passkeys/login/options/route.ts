@@ -24,7 +24,8 @@ export async function POST(req: NextRequest) {
     const options = await generateAuthenticationOptions({
       rpID,
       timeout: 60_000,
-      userVerification: "preferred",
+      // Required: the device must ask for fingerprint, face, screen lock, or PIN.
+      userVerification: "required",
       allowCredentials: [],
     });
     await storeChallenge(options.challenge, "authentication");

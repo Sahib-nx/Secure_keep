@@ -31,6 +31,7 @@ async function registrationFor(cookie: string, authSecret: string, authenticator
 async function loginOptions() {
   const res = await api("/api/passkeys/login/options", { method: "POST", body: {} });
   expect(res.status).toBe(200);
+  expect(res.json.userVerification).toBe("required");
   return res.json;
 }
 
@@ -62,6 +63,7 @@ describe("passkeys: registration, sign-in, replay and isolation", () => {
     expect(options.challenge).toBeTruthy();
     expect(options.rp.id).toBe(RP_ID);
     expect(options.excludeCredentials).toEqual([]);
+    expect(options.authenticatorSelection.userVerification).toBe("required");
 
     wrappedBundleA = makeEnvelope();
     const verify = await api("/api/passkeys/register/verify", {

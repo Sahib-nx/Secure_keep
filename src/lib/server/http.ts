@@ -70,6 +70,17 @@ export function objectId(value: string, notFoundMessage = "Not found."): Types.O
   return new Types.ObjectId(value);
 }
 
+/** Short server-side error summary with any MongoDB URI redacted. */
+function errorSummary(error: unknown): string {
+  if (!(error instanceof Error)) return "UnknownError";
+  const message = error.message
+    .replace(/mongodb(?:\+srv)?:\/\/[^\s"'`]+/gi, "[redacted-uri]")
+    .replace(/\s+/g, " ")
+    .trim()
+    .slice(0, 240);
+  return message ? `${error.name}: ${message}` : error.name;
+}
+
 type Handler = (req: NextRequest) => Promise<NextResponse> | NextResponse;
 
 /** Wraps a route handler: CSRF check, uniform errors, and no-store responses. */
@@ -93,8 +104,7 @@ export async function apiRoute(req: NextRequest, handler: Handler): Promise<Next
       );
     }
     // Never log request bodies, credentials, or tokens.
-    const name = error instanceof Error ? error.name : "UnknownError";
-    console.error(`[api] ${req.method} ${req.nextUrl.pathname} failed (${name})`);
+    console.error(`[api] ${req.method} ${req.nextUrl.pathname} failed (${errorSummary(error)})`);
     return NextResponse.json(
       { error: "Something went wrong on our side. Please try again.", code: "INTERNAL" },
       { status: 500, headers: NO_STORE_HEADERS },

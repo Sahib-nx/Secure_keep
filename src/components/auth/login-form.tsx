@@ -368,8 +368,9 @@ export function LoginForm() {
         )}
       </Button>
       <p className="mt-2.5 text-center text-[12.5px] leading-relaxed text-muted-foreground">
-        Use your device&apos;s fingerprint, face recognition, screen lock, or another passkey method. Your device
-        chooses the method.
+        Use your device&apos;s fingerprint, face recognition, screen lock, or another passkey method. To use this
+        laptop&apos;s fingerprint or screen lock, the passkey must be saved on this laptop. A passkey saved on your
+        phone asks you to use your phone.
       </p>
 
       <div className="my-5 flex items-center gap-3" aria-hidden="true">

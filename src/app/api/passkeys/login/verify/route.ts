@@ -82,7 +82,7 @@ export async function POST(req: NextRequest) {
           counter: storedCounterForVerification(passkey),
           transports: passkey.transports ?? [],
         },
-        requireUserVerification: false,
+        requireUserVerification: true,
       });
     } catch {
       await logSecurityEvent(user._id, "auth.login_failed", "Failed passkey sign-in attempt.");
